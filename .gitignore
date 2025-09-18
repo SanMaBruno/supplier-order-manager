@@ -18,3 +18,4 @@ phpunit.xml.cache
 cache/
 tmp/
 dist/
+.env
