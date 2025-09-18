@@ -1,0 +1,26 @@
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}a{color:#38bdf8}h1{margin:20px 0;font-weight:700}h3{margin:0 0 10px}label{font-size:.9rem;color:#cbd5e1}.container{max-width:980px;margin:0 auto;padding:20px}.search-form{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:16px;margin-bottom:18px}.form-group{display:flex;gap:14px;flex-wrap:wrap}.w-200{width:200px}.w-150{width:150px}input,select,button{padding:10px 12px;border-radius:8px;border:1px solid #374151;background:#0b1220;color:#e2e8f0}button{cursor:pointer;border-color:#4b5563}button:hover{background:#0f172a}.btn-success{background:#065f46;border-color:#047857}#results-container{background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:16px;min-height:200px}.loading{display:none;color:#93c5fd}.error{color:#fecaca;background:#7f1d1d;border:1px solid #ef4444;padding:10px;border-radius:8px}.card{background:#0f172a;border:1px solid #374151;border-radius:8px;padding:12px;margin-bottom:12px}.muted{color:#94a3b8;font-size:.9rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.custom-alert-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}.custom-alert-box{background:#111827;border:1px solid #374151;border-radius:8px;padding:16px;max-width:420px;width:92%}.custom-alert-header{font-weight:700;margin-bottom:8px}.custom-alert-actions{display:flex;justify-content:flex-end;margin-top:10px}
+
+/* Estilos para elementos editables */
+.producto-nombre {
+  cursor: pointer;
+  transition: background-color 0.2s;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.producto-nombre:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  text-decoration: underline;
+}
+
+.encargado-nombre {
+  cursor: pointer;
+}
+
+/* Mejorar la apariencia de los inputs de cantidad */
+.form-control-sm:focus {
+  transform: scale(1.05);
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #333;
+  transition: all 0.2s;
+}

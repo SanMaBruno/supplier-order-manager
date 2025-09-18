@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏢 Sistema de Gestión - Proveedores y Pedidos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+        }
+        .container-fluid {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .navbar {
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .table-dark {
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .producto-nombre {
+            cursor: pointer;
+            transition: background-color 0.2s;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .producto-nombre:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            text-decoration: underline;
+        }
+        
+        /* Estilos para el combobox con búsqueda */
+        .search-combobox {
+            position: relative;
+        }
+        .search-input {
+            background: white;
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            color: #333;
+            font-size: 16px;
+        }
+        .search-input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ced4da;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        .dropdown-option {
+            padding: 12px 16px;
+            cursor: pointer;
+            color: #333;
+            border-bottom: 1px solid #f8f9fa;
+            transition: background-color 0.2s;
+        }
+        .dropdown-option:hover {
+            background-color: #e9ecef;
+        }
+        .dropdown-option.selected {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .form-control-edit {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        .form-control-edit:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #0d6efd;
+            color: white;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        .encargado-info {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid rgba(255, 193, 7, 0.5);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-4">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1" id="page-title">📦 Sistema de Gestión de Proveedores</span>
+                <div class="navbar-nav">
+                    <a class="nav-link active" href="#" onclick="showSection('pedidos')">📋 Gestión de Pedidos</a>
+                    <a class="nav-link" href="#" onclick="showSection('proveedores')">🏢 Proveedores</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sección Proveedores -->
+        <div id="seccion-proveedores" style="display: none;">
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <h2>🏢 Agregar / Buscar Proveedor</h2>
+                    <div class="card bg-dark text-light">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre del proveedor</label>
+                                <input id="admin-prov-nombre" type="text" class="form-control form-control-edit" placeholder="Ej: PANADERIA RIVERA">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Encargado (opcional)</label>
+                                <input id="admin-prov-encargado" type="text" class="form-control form-control-edit" placeholder="Nombre del encargado">
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary" onclick="adminCrearProveedor()">💾 Guardar proveedor</button>
+                                <button class="btn btn-secondary" onclick="adminBuscarYSeleccionar()">🔍 Buscar y seleccionar</button>
+                            </div>
+                            <div id="admin-prov-resultado" class="mt-3 small text-warning"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <h2>📦 Agregar productos al proveedor</h2>
+                    <div class="card bg-dark text-light">
+                        <div class="card-body">
+                            <p class="small">Agrega productos por línea en el formato: Nombre | Cantidad. También acepta "Nombre x Cantidad" o "Nombre ; Cantidad".</p>
+                            <textarea id="admin-prod-list" rows="8" class="form-control form-control-edit" placeholder="Ej:\nHarina 25kg | 3\nLevadura seca 500g x 2\nAzúcar flor 1kg ; 5"></textarea>
+                            <button class="btn btn-success mt-3" onclick="adminAgregarProductos()">➕ Agregar productos (y crear pedido) al proveedor activo</button>
+                            <div id="admin-prod-resultado" class="mt-3 small text-warning"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Pedidos -->
+        <div id="seccion-pedidos">
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <label class="form-label text-light fw-bold">🔍 Buscar y Seleccionar Proveedor:</label>
+                    <div class="search-combobox">
+                        <input 
+                            type="text" 
+                            id="proveedor-search" 
+                            class="form-control search-input" 
+                            placeholder="Escribe para buscar proveedor..." 
+                            autocomplete="off"
+                            onkeyup="filtrarProveedores(this.value)"
+                            onfocus="mostrarOpciones()"
+                            onblur="ocultarOpciones()"
+                        >
+                        <div id="dropdown-opciones" class="dropdown-options"></div>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button class="btn btn-primary me-2" onclick="buscarYSeleccionarProveedor()">🔍 Buscar</button>
+                    <button class="btn btn-outline-light me-2" onclick="recargarDatos()">🔄 Recargar</button>
+                    <button class="btn btn-success" onclick="agregarProducto()">+ Agregar Producto</button>
+                </div>
+            </div>
+
+            
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 id="titulo-proveedor" class="text-light">🏢 Selecciona un proveedor</h3>
+                        <div>
+                            <button class="btn btn-info btn-sm me-2" onclick="exportarPedido()">📄 Exportar</button>
+                            <button class="btn btn-success btn-sm me-2" onclick="guardarPedido()">💾 Guardar Pedido</button>
+                            <button class="btn btn-warning btn-sm me-2" onclick="modificarTodo()">✏️ Editar Todo</button>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarTodo()">🗑️ Limpiar Todo</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped table-bordered">
+                            <thead class="table-warning">
+                                <tr>
+                                    <th width="20%">Encargado</th>
+                                    <th width="60%">Producto</th>
+                                    <th width="20%">Cantidad</th>
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <th>
+                                        <input 
+                                            id="producto-search" 
+                                            type="text" 
+                                            class="form-control form-control-edit" 
+                                            placeholder="Buscar producto..." 
+                                            oninput="setFiltroProductosTexto(this.value)"
+                                        >
+                                    </th>
+                                    <th>
+                                        <button class="btn btn-outline-light btn-sm w-100" onclick="document.getElementById('producto-search').value=''; setFiltroProductosTexto('');">Limpiar filtro</button>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="productos-tbody">
+                                <tr>
+                                    <td colspan="4" class="text-center">🔍 Busca y selecciona un proveedor para ver sus productos</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let proveedoresPedidos = {};
+        let proveedorActual = '';
+        let todosProveedores = [];
+        let timeoutBusqueda = null;
+    let filtroProductosTexto = '';
+
+        // Utilidad: normalizar texto para búsquedas (sin tildes, espacios ni guiones)
+        function normalizeSearch(str) {
+            return (str || '')
+                .toString()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '') // quitar diacríticos
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, ''); // quitar todo lo no alfanumérico (espacios, guiones, puntos)
+        }
+
+        // Distancia de Levenshtein (para similitud)
+        function levenshtein(a, b) {
+            const m = a.length, n = b.length;
+            if (m === 0) return n; if (n === 0) return m;
+            const dp = new Array(n + 1);
+            for (let j = 0; j <= n; j++) dp[j] = j;
+            for (let i = 1; i <= m; i++) {
+                let prev = i - 1;
+                dp[0] = i;
+                for (let j = 1; j <= n; j++) {
+                    const temp = dp[j];
+                    dp[j] = Math.min(
+                        dp[j] + 1,
+                        dp[j - 1] + 1,
+                        prev + (a[i - 1] === b[j - 1] ? 0 : 1)
+                    );
+                    prev = temp;
+                }
+            }
+            return dp[n];
+        }
+
+        // Encontrar proveedor por la entrada del usuario usando coincidencia flexible
+        function findProveedorByInput(input) {
+            const n = normalizeSearch(input);
+            if (!n) return null;
+            // 1) contains simple
+            let found = PROVEEDORES_REQUERIDOS.find(p => normalizeSearch(p).includes(n));
+            if (found) return found;
+            // 2) comienza por (priorizar coincidencias al inicio)
+            found = PROVEEDORES_REQUERIDOS.find(p => normalizeSearch(p).startsWith(n));
+            if (found) return found;
+            // 3) fallback: si usuario escribió más largo (incluye al proveedor)
+            found = PROVEEDORES_REQUERIDOS.find(p => n.includes(normalizeSearch(p)));
+            if (found) return found;
+            // 4) fuzzy: escoger el proveedor con menor distancia
+            let best = null, bestScore = Infinity;
+            PROVEEDORES_REQUERIDOS.forEach(p => {
+                const pn = normalizeSearch(p);
+                const dist = levenshtein(n, pn);
+                if (dist < bestScore) { bestScore = dist; best = p; }
+            });
+            // umbral: permitir pequeños errores (hasta 2) o proporcional al largo
+            const threshold = Math.max(2, Math.floor(n.length * 0.25));
+            return bestScore <= threshold ? best : null;
+        }
+
+        // Fallback: lista por defecto de productos COLUN (si API no devuelve nada)
+        function getDefaultColunProducts() {
+            const base = [
+                'Colun 200 chocolate original',
+                'Crema',
+                'Jugo premium naranja 330 ml',
+                'Jugo premium piña 330 ml',
+                'Leche descremada s/lactosa 1lt mid',
+                'Leche entera',
+                'Leche s/lactosa descremada 1lt',
+                'Leche s/lactosa entera 1lt',
+                'Leche s/lactosa semidescremada 1lt',
+                'Leche semidescremada s/lactosa 1lt mid',
+                'Mantequilla 250gr',
+                'Queso azul los alpes 100 gr',
+                'Queso iws cheddar 160 gr',
+                'Queso ranco laminado 5kg',
+                'Queso reggto rall 40',
+                'Yoghurt fusion 140 cer chocolate',
+                'Yoghurt fusion 140 hoj maiz',
+            ];
+            return base.map((nombre, idx) => ({ id: 100000 + idx, nombre, cantidad: 0 }));
+        }
+        
+        // Lista completa de proveedores requeridos
+        const PROVEEDORES_REQUERIDOS = [
+            'HIPER LIMPIO', 'COLUN', 'ORDENES', 'PASOB', 'VANNI', 'HOLZAPFEL',
+            'BIDFOOD', 'SOPROLE', 'NESTLE', 'COCA COLA', 'GOURMET SELECT',
+            'HUERTO KRAHMER', 'BARRY CALLEBAUT', 'AGROSUPER',
+            'SOC AGRICOLA COMERCIAL Y DE SERVICIOS ANDES SPA',
+            'DISTRIBUIDORA COLIUMO LTDA', 'EL REGRESO',
+            'CONSORCIO IND DE ALIMENTOS S.A', 'ARRECIFES AUSTRALES SPA',
+            'DIMAK', 'INDUSTRIAS NEUCHATEL S.A'
+        ];
+        
+        // Funciones de navegación
+        function showSection(section) {
+            document.getElementById('seccion-proveedores').style.display = 'none';
+            document.getElementById('seccion-pedidos').style.display = 'none';
+            
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            if (section === 'proveedores') {
+                document.getElementById('seccion-proveedores').style.display = 'block';
+                document.querySelector('.nav-link[onclick="showSection(\'proveedores\')"]').classList.add('active');
+            } else if (section === 'pedidos') {
+                document.getElementById('seccion-pedidos').style.display = 'block';
+                document.querySelector('.nav-link[onclick="showSection(\'pedidos\')"]').classList.add('active');
+            }
+        }
+        
+        // Funciones del Combobox con búsqueda
+        function filtrarProveedores(busqueda) {
+            clearTimeout(timeoutBusqueda);
+            timeoutBusqueda = setTimeout(() => {
+                const dropdown = document.getElementById('dropdown-opciones');
+                const busquedaLower = busqueda.toLowerCase().trim();
+                const queryNorm = normalizeSearch(busquedaLower);
+                
+                if (busquedaLower === '') {
+                    dropdown.innerHTML = '';
+                    PROVEEDORES_REQUERIDOS.forEach(proveedor => {
+                        const opcion = crearOpcionDropdown(proveedor);
+                        dropdown.appendChild(opcion);
+                    });
+                } else {
+                    const scored = PROVEEDORES_REQUERIDOS.map(proveedor => {
+                        const provNorm = normalizeSearch(proveedor);
+                        // score menor es mejor
+                        let score = 1000;
+                        if (provNorm.includes(queryNorm)) score = 0;
+                        else if (provNorm.startsWith(queryNorm)) score = 1;
+                        else if (queryNorm.includes(provNorm)) score = 2;
+                        else score = levenshtein(queryNorm, provNorm);
+                        return { proveedor, score };
+                    }).sort((a,b) => a.score - b.score);
+                    const top = scored.filter(s => s.score < 1000).slice(0, 20);
+                    const coincidencias = top.length ? top.map(s => s.proveedor) : [];
+                    
+                    dropdown.innerHTML = '';
+                    if (coincidencias.length === 0) {
+                        dropdown.innerHTML = '<div class="dropdown-option" style="color: #999;">No se encontraron proveedores</div>';
+                    } else {
+                        coincidencias.forEach(proveedor => {
+                            const opcion = crearOpcionDropdown(proveedor);
+                            dropdown.appendChild(opcion);
+                        });
+                    }
+                }
+                mostrarOpciones();
+            }, 300);
+        }
+        
+        function crearOpcionDropdown(nombreProveedor) {
+            const opcion = document.createElement('div');
+            opcion.className = 'dropdown-option';
+            opcion.textContent = nombreProveedor;
+            opcion.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                seleccionarProveedor(nombreProveedor);
+            });
+            return opcion;
+        }
+        
+        function mostrarOpciones() {
+            const dropdown = document.getElementById('dropdown-opciones');
+            dropdown.style.display = 'block';
+            
+            // Si no hay opciones, cargar todas
+            if (dropdown.children.length === 0) {
+                PROVEEDORES_REQUERIDOS.forEach(proveedor => {
+                    const opcion = crearOpcionDropdown(proveedor);
+                    dropdown.appendChild(opcion);
+                });
+            }
+        }
+        
+        function ocultarOpciones() {
+            setTimeout(() => {
+                document.getElementById('dropdown-opciones').style.display = 'none';
+            }, 200);
+        }
+        
+        function seleccionarProveedor(nombreProveedor) {
+            document.getElementById('proveedor-search').value = nombreProveedor;
+            document.getElementById('dropdown-opciones').style.display = 'none';
+            proveedorActual = nombreProveedor;
+            cargarProveedorSeleccionado();
+        }
+
+        function buscarYSeleccionarProveedor() {
+            const input = document.getElementById('proveedor-search').value.trim();
+            const prov = findProveedorByInput(input) || input.toUpperCase();
+            if (prov) seleccionarProveedor(prov);
+        }
+        
+        // Cargar datos del proveedor seleccionado
+        async function cargarProveedorSeleccionado() {
+            if (!proveedorActual) return;
+            
+            console.log(`🎯 Cargando proveedor: ${proveedorActual}`);
+            
+            try {
+                // Avoid caches while developing
+                const response = await fetch(`/proveedores-con-productos?ts=${Date.now()}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const data = await response.json();
+                const proveedor = data.find(p => p.nombre === proveedorActual);
+                
+                if (proveedor) {
+                    proveedoresPedidos[proveedorActual] = {
+                        id: proveedor.id,
+                        encargado: proveedor.encargado,
+                        telefono: proveedor.telefono,
+                        email: proveedor.email,
+                        productos: Array.isArray(proveedor.productos) ? proveedor.productos : []
+                    };
+                    // Fallback específico: si COLUN viene sin productos desde la API, usar lista por defecto
+                    if (proveedorActual === 'COLUN' && proveedoresPedidos[proveedorActual].productos.length === 0) {
+                        console.warn('⚠️ API no devolvió productos para COLUN. Usando lista por defecto.');
+                        proveedoresPedidos[proveedorActual].productos = getDefaultColunProducts();
+                        // Asignar encargado si viene vacío
+                        if (!proveedoresPedidos[proveedorActual].encargado) {
+                            proveedoresPedidos[proveedorActual].encargado = 'Sin encargado asignado';
+                        }
+                    }
+                    
+                    actualizarInterfazProveedor();
+                } else {
+                    // Crear proveedor vacío si no existe en BD
+                    proveedoresPedidos[proveedorActual] = {
+                        id: null,
+                        encargado: 'Sin encargado asignado',
+                        telefono: '',
+                        email: '',
+                        productos: proveedorActual === 'COLUN' ? getDefaultColunProducts() : []
+                    };
+                    actualizarInterfazProveedor();
+                }
+                
+            } catch (error) {
+                console.error('❌ Error cargando proveedor:', error);
+                // Fallback de red: aún así mostrar lista por defecto para COLUN
+                if (proveedorActual === 'COLUN') {
+                    proveedoresPedidos[proveedorActual] = {
+                        id: null,
+                        encargado: 'Sin encargado asignado',
+                        telefono: '',
+                        email: '',
+                        productos: getDefaultColunProducts()
+                    };
+                    actualizarInterfazProveedor();
+                }
+            }
+        }
+        
+    function actualizarInterfazProveedor() {
+            if (!proveedorActual || !proveedoresPedidos[proveedorActual]) return;
+            
+            const proveedor = proveedoresPedidos[proveedorActual];
+            
+            // Actualizar título
+            document.getElementById('titulo-proveedor').textContent = `🏢 ${proveedorActual}`;
+            // Resetear filtro de productos al cambiar de proveedor
+            const buscador = document.getElementById('producto-search');
+            if (buscador) buscador.value = '';
+            filtroProductosTexto = '';
+            
+            // Mostrar productos
+            mostrarProductos();
+        }
+        
+        function mostrarProductos() {
+            const tbody = document.getElementById('productos-tbody');
+            const proveedor = proveedoresPedidos[proveedorActual];
+            
+            if (!proveedor || !proveedor.productos || proveedor.productos.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            📦 No hay productos para ${proveedorActual}
+                            <br><br>
+                            <button class="btn btn-success btn-sm" onclick="agregarProducto()">
+                                + Agregar Primer Producto
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Aplicar filtro por texto si corresponde
+            const productos = filtroProductosTexto
+                ? proveedor.productos.filter(p => (p.nombre || '').toLowerCase().includes(filtroProductosTexto.toLowerCase()))
+                : proveedor.productos;
+
+            if (!productos || productos.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">
+                            🔎 Sin coincidencias para "${filtroProductosTexto}"
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let rows = '';
+            productos.forEach((producto, index) => {
+                const encargadoCell = index === 0
+                    ? `<td rowspan="${productos.length}" class="align-middle">
+                           <input type="text" class="form-control form-control-edit" 
+                                  value="${proveedor.encargado || ''}" 
+                                  placeholder="Nombre del encargado"
+                                  onchange="actualizarEncargado(this.value)">
+                       </td>`
+                    : '';
+                
+                rows += `
+                    <tr>
+                        ${encargadoCell}
+                        <td>
+                            ${proveedorActual === 'COLUN' 
+                                ? `<span class="fw-bold text-info">🥛 ${producto.nombre}</span>`
+                                : `<input type=\"text\" class=\"form-control form-control-edit\" value=\"${producto.nombre}\" onchange=\"actualizarNombreProducto(${producto.id}, this.value)\">`}
+                        </td>
+                        <td>
+                            <input type="number" class="form-control form-control-edit text-center" 
+                                   value="${producto.cantidad || 0}" min="0" step="1"
+                                   onchange="actualizarCantidad(${producto.id}, this.value)">
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = rows;
+            
+            console.log(`✅ Mostrando ${productos.length} productos para ${proveedorActual}`);
+        }
+        
+        // Funciones de edición
+        function actualizarEncargado(valor) {
+            const nuevoEncargado = (valor ?? '').toString().trim();
+            if (proveedorActual && proveedoresPedidos[proveedorActual]) {
+                proveedoresPedidos[proveedorActual].encargado = nuevoEncargado;
+                console.log(`👤 Encargado actualizado: ${nuevoEncargado}`);
+            }
+        }
+        
+        function actualizarNombreProducto(productoId, nuevoNombre) {
+            const proveedor = proveedoresPedidos[proveedorActual];
+            const producto = proveedor.productos.find(p => p.id === productoId);
+            if (producto) {
+                producto.nombre = nuevoNombre.trim();
+                console.log(`� Producto actualizado: ${nuevoNombre}`);
+            }
+        }
+        
+        function actualizarCantidad(productoId, nuevaCantidad) {
+            const cantidad = parseFloat(nuevaCantidad) || 0;
+            const proveedor = proveedoresPedidos[proveedorActual];
+            const producto = proveedor.productos.find(p => p.id === productoId);
+            if (producto) {
+                producto.cantidad = cantidad;
+                console.log(`📊 Cantidad actualizada: ${producto.nombre} = ${cantidad}`);
+            }
+        }
+        
+    // Se elimina manejo de precio
+        
+        function agregarProducto() {
+            if (!proveedorActual) {
+                alert('⚠️ Primero selecciona un proveedor');
+                return;
+            }
+            
+            // Para COLUN no permitir agregar productos (son fijos)
+            if (proveedorActual === 'COLUN') {
+                alert('🥛 Los productos de COLUN son fijos. Solo puedes modificar las cantidades.');
+                return;
+            }
+            
+            if (!proveedoresPedidos[proveedorActual]) {
+                proveedoresPedidos[proveedorActual] = {
+                    id: null,
+                    encargado: 'Nuevo encargado',
+                    productos: []
+                };
+            }
+            
+            const nuevoId = Date.now(); // ID temporal
+            const nuevoProducto = {
+                id: nuevoId,
+                nombre: 'Nuevo producto',
+                cantidad: 1,
+                precio: 0
+            };
+            
+            proveedoresPedidos[proveedorActual].productos.push(nuevoProducto);
+            mostrarProductos();
+            
+            console.log(`➕ Producto agregado a ${proveedorActual}`);
+        }
+
+        // --- Admin Proveedores ---
+        async function adminCrearProveedor() {
+            const nombre = document.getElementById('admin-prov-nombre').value.trim();
+            const encargado = document.getElementById('admin-prov-encargado').value.trim();
+            if (!nombre) { alert('Ingresa nombre'); return; }
+            try {
+                const res = await fetch('/quick/provider', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, vendedor: encargado }) });
+                const data = await res.json();
+                document.getElementById('admin-prov-resultado').textContent = JSON.stringify(data);
+                // Añadir a lista rápida si no está
+                if (!PROVEEDORES_REQUERIDOS.includes(nombre)) PROVEEDORES_REQUERIDOS.push(nombre);
+            } catch (e) { alert('Error creando proveedor'); }
+        }
+
+        function adminBuscarYSeleccionar() {
+            const nombre = document.getElementById('admin-prov-nombre').value.trim();
+            if (!nombre) { alert('Ingresa nombre'); return; }
+            document.getElementById('proveedor-search').value = nombre;
+            buscarYSeleccionarProveedor();
+        }
+
+        async function adminAgregarProductos() {
+            if (!proveedorActual) { alert('Primero selecciona proveedor (arriba)'); return; }
+            const texto = document.getElementById('admin-prod-list').value;
+            const lista = (texto || '').split(/\n+/).map(l => l.trim()).filter(Boolean).map(nombre => ({ nombre }));
+            if (lista.length === 0) { alert('No hay productos a agregar'); return; }
+            try {
+                const res = await fetch('/quick/provider-products', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ proveedor_nombre: proveedorActual, productos: lista }) });
+                const data = await res.json();
+                document.getElementById('admin-prod-resultado').textContent = `Insertados: ${data.productos_insertados}, Asociaciones: ${data.asociaciones}`;
+                // Refrescar listado
+                await cargarProveedorSeleccionado();
+            } catch (e) { alert('Error agregando productos'); }
+        }
+        
+        function eliminarProducto(productoId) {
+            // Eliminar deshabilitado: no hay columna Acciones
+            return;
+        }
+        
+        function modificarTodo() {
+            if (!proveedorActual) {
+                alert('⚠️ Primero selecciona un proveedor');
+                return;
+            }
+            
+            const proveedor = proveedoresPedidos[proveedorActual];
+            const cantidadProductos = proveedor.productos.length;
+            
+            if (cantidadProductos === 0) {
+                alert('📦 No hay productos para modificar');
+                return;
+            }
+            
+            const nuevaCantidad = prompt(`Cambiar cantidad para todos los ${cantidadProductos} productos:`, '1');
+            if (nuevaCantidad !== null) {
+                const cantidad = parseInt(nuevaCantidad) || 0;
+                proveedor.productos.forEach(producto => { producto.cantidad = cantidad; });
+                mostrarProductos();
+                console.log(`✏️ Todas las cantidades actualizadas a: ${cantidad}`);
+            }
+        }
+        
+        function eliminarTodo() {
+            if (!proveedorActual) {
+                alert('⚠️ Primero selecciona un proveedor');
+                return;
+            }
+            
+            if (confirm(`🗑️ Poner todas las cantidades en 0 para ${proveedorActual}?`)) {
+                proveedoresPedidos[proveedorActual].productos.forEach(producto => { producto.cantidad = 0; });
+                mostrarProductos();
+                console.log(`🗑️ Todas las cantidades puestas en 0`);
+            }
+        }
+        
+        function exportarPedido() {
+            if (!proveedorActual || !proveedoresPedidos[proveedorActual]) {
+                alert('⚠️ Selecciona un proveedor primero');
+                return;
+            }
+            
+            const proveedor = proveedoresPedidos[proveedorActual];
+            // Respetar filtro activo al exportar
+            const productos = filtroProductosTexto
+                ? proveedor.productos.filter(p => (p.nombre || '').toLowerCase().includes(filtroProductosTexto.toLowerCase()))
+                : proveedor.productos;
+            
+            if (productos.length === 0) {
+                alert('📦 No hay productos para exportar');
+                return;
+            }
+            
+            let contenido = `PEDIDO - ${proveedorActual}\n`;
+            contenido += `Encargado: ${proveedor.encargado}\n`;
+            contenido += `Fecha: ${new Date().toLocaleDateString()}\n\n`;
+            contenido += `PRODUCTOS (Nombre | Cantidad):\n`;
+            contenido += `${'='.repeat(50)}\n`;
+            productos.forEach((producto, index) => {
+                contenido += `${index + 1}. ${producto.nombre} | ${producto.cantidad || 0}\n`;
+            });
+            
+            // Crear y descargar archivo
+            const blob = new Blob([contenido], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pedido_${proveedorActual.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            console.log(`📄 Pedido exportado para ${proveedorActual}`);
+        }
+        
+        function recargarDatos() {
+            console.log('🔄 Recargando datos...');
+            if (proveedorActual) {
+                cargarProveedorSeleccionado();
+            }
+        }
+        
+        // Filtro de productos por texto
+        function setFiltroProductosTexto(valor) {
+            filtroProductosTexto = (valor || '').toString().trim();
+            mostrarProductos();
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Sistema iniciado');
+            
+            // Configurar el combobox
+            const searchInput = document.getElementById('proveedor-search');
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const valor = this.value.trim();
+                    const prov = findProveedorByInput(valor) || (PROVEEDORES_REQUERIDOS.includes(valor.toUpperCase()) ? valor.toUpperCase() : null);
+                    if (prov) seleccionarProveedor(prov);
+                }
+            });
+            
+            // Cargar opciones iniciales
+            filtrarProveedores('');
+            
+            console.log(`📚 ${PROVEEDORES_REQUERIDOS.length} proveedores disponibles`);
+
+            // Si viene ?proveedor= en la URL, seleccionar automáticamente
+            const params = new URLSearchParams(window.location.search);
+            const provParam = params.get('proveedor');
+            if (provParam) {
+                const prov = findProveedorByInput(provParam) || provParam.toUpperCase();
+                if (prov && PROVEEDORES_REQUERIDOS.includes(prov)) {
+                    document.getElementById('proveedor-search').value = prov;
+                    seleccionarProveedor(prov);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

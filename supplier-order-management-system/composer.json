@@ -1,0 +1,16 @@
+{
+  "name": "sanmabruno/supplier-order-management-system",
+  "description": "Sistema Web de Gestión de Proveedores y Pedidos",
+  "type": "project",
+  "require": {
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  }
+}

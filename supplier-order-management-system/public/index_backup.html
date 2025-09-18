@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Web de Gestión de Proveedores y Pedidos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <link rel="icon" href="data:," />
+  <meta name="robots" content="noindex" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <style>
+    .form-card { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 16px; }
+    .table thead th { color: #e2e8f0; }
+  </style>
+  </head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">📦 Sistema de Gestión</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link active" href="#" onclick="showSection('proveedores')">Proveedores</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showSection('pedidos')">Pedidos</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <h1 class="mb-4" id="page-title">📦 Proveedores</h1>
+
+    <!-- Sección Proveedores -->
+    <div id="seccion-proveedores" class="section">
+      <div class="row g-3">
+      <div class="col-12 col-lg-4">
+        <div class="form-card">
+          <h5 class="mb-3">Proveedor</h5>
+          <form id="provider-form" onsubmit="return false;">
+            <input type="hidden" id="prov-id" />
+            <div class="mb-2">
+              <label class="form-label">Nombre *</label>
+              <input type="text" id="prov-nombre" class="form-control" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Contacto</label>
+              <input type="email" id="prov-contacto" class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Vendedor / Gestor</label>
+              <input type="text" id="prov-vendedor" class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Día de pedido</label>
+              <input type="text" id="prov-dia" class="form-control" placeholder="ej: Lunes" />
+            </div>
+            <div class="mb-2 form-check">
+              <input class="form-check-input" type="checkbox" id="prov-credito" />
+              <label class="form-check-label" for="prov-credito">Crédito</label>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Categoría</label>
+              <input type="text" id="prov-categoria" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observaciones</label>
+              <textarea id="prov-observaciones" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button id="btn-save" class="btn btn-primary" onclick="submitProvider()">Guardar</button>
+              <button class="btn btn-secondary" onclick="resetProviderForm()">Limpiar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">Proveedores</h5>
+          <div>
+            <button class="btn btn-outline-light btn-sm" onclick="loadProviders()">Recargar</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-dark table-striped align-middle">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Contacto</th>
+                <th>Vendedor</th>
+                <th>Crédito</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="providers-tbody">
+              <tr><td colspan="6" class="text-center text-muted">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="providers-error" class="mt-2"></div>
+      </div>
+    </div>
+    </div> <!-- Fin sección proveedores -->
+
+    <!-- Sección Pedidos -->
+    <div id="seccion-pedidos" class="section" style="display: none;">
+      <div class="row g-3">
+        <div class="col-12 col-lg-4">
+          <div class="form-card">
+            <h5 class="mb-3">Gestión de Pedidos</h5>
+            
+            <!-- Selector de Proveedor -->
+            <div class="mb-3">
+              <label class="form-label">Seleccionar Proveedor</label>
+              <select id="proveedor-selector" class="form-select" onchange="cambiarProveedor()">
+                <option value="HIPER LIMPIO">HIPER LIMPIO (Geraldine)</option>
+                <option value="COLUN">COLUN (Nacha)</option>
+                <option value="ORDENES">ORDENES (Eduardo)</option>
+              </select>
+            </div>
+
+            <!-- Información del Proveedor Actual -->
+            <div class="alert alert-info mb-3">
+              <strong id="proveedor-actual">HIPER LIMPIO</strong><br>
+              <small>Encargado(a): <span id="encargado-actual">Geraldine</span></small>
+            </div>
+            
+            <!-- Botones principales -->
+            <div class="d-flex gap-2 mb-3">
+              <button class="btn btn-success btn-sm" onclick="agregarProductoRapido()">Agregar Producto</button>
+              <button class="btn btn-warning btn-sm" onclick="editarCantidades()">Editar Cantidades</button>
+            </div>
+
+            <!-- Formulario Producto -->
+            <div id="producto-form-container" style="display: none;">
+              <h6 class="mb-2">Nuevo Producto</h6>
+              <form id="producto-form" onsubmit="return false;">
+                <div class="mb-2">
+                  <label class="form-label">Nombre del Producto *</label>
+                  <input type="text" id="prod-nombre" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Cantidad *</label>
+                  <input type="number" id="prod-cantidad" class="form-control" min="0" step="0.1" required />
+                </div>
+                <div class="d-flex gap-2 mb-3">
+                  <button class="btn btn-success btn-sm" onclick="submitProducto()">Guardar</button>
+                  <button class="btn btn-secondary btn-sm" onclick="hideProductoForm()">Cancelar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0" id="titulo-tabla">HIPER LIMPIO</h5>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-success btn-sm" onclick="agregarNuevoProducto()">+ Agregar Producto</button>
+              <button class="btn btn-outline-warning btn-sm" onclick="modificarTodo()">Modificar Todo</button>
+              <button class="btn btn-outline-danger btn-sm" onclick="eliminarTodo()">Eliminar Todo</button>
+              <button class="btn btn-outline-light btn-sm" onclick="recargarDatos()">Recargar</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-dark table-striped align-middle table-bordered">
+              <thead class="table-secondary">
+                <tr>
+                  <th width="15%">Encargado(a)</th>
+                  <th width="55%">Producto</th>
+                  <th width="20%">Cantidad</th>
+                  <th width="10%">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="pedidos-completos-tbody">
+                <tr><td colspan="3" class="text-center text-muted">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="pedidos-error" class="mt-2"></div>
+        </div>
+      </div>
+    </div> <!-- Fin sección pedidos -->
+
+    <hr class="my-4" id="separator-hr" style="display: none;" />
+
+    <!-- Sección Original de Pedidos (oculta por ahora) -->
+    <div id="seccion-pedidos-original" style="display: none;">
+    <div class="row g-3">
+      <div class="col-12 col-lg-4">
+        <div class="form-card">
+          <h5 class="mb-3">Pedido</h5>
+          <form id="order-form" onsubmit="return false;">
+            <input type="hidden" id="ord-id" />
+            <div class="mb-2">
+              <label class="form-label">Fecha *</label>
+              <input type="date" id="ord-fecha" class="form-control" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">ID Proveedor *</label>
+              <input type="number" id="ord-id-proveedor" class="form-control" min="1" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Estado</label>
+              <select id="ord-estado" class="form-select">
+                <option value="pendiente">pendiente</option>
+                <option value="aprobado">aprobado</option>
+                <option value="rechazado">rechazado</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observaciones</label>
+              <textarea id="ord-observaciones" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary" onclick="submitOrder()">Guardar</button>
+              <button class="btn btn-secondary" onclick="resetOrderForm()">Limpiar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">Órdenes</h5>
+          <div class="d-flex gap-2">
+            <input type="number" id="orders-filter-provider" class="form-control form-control-sm" placeholder="Proveedor ID" style="width:140px" />
+            <button class="btn btn-outline-light btn-sm" onclick="loadOrders()">Filtrar</button>
+            <button class="btn btn-outline-light btn-sm" onclick="document.getElementById('orders-filter-provider').value=''; loadOrders();">Recargar</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-dark table-striped align-middle">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Proveedor</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody">
+              <tr><td colspan="5" class="text-center text-muted">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="orders-error" class="mt-2"></div>
+      </div>
+    </div>
+    </div> <!-- Fin sección pedidos original -->
+
+  </div>
+
+  <script src="/assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

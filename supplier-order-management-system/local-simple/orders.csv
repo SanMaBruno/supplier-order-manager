@@ -1,0 +1,53 @@
+order_id,order_date,provider_id,provider_name,encargado,product_id,product_name,cantidad
+5,2025-09-09,26,test,"ivan parra",384,Copete,3
+5,2025-09-09,26,test,"ivan parra",387,"leche azada",2
+5,2025-09-09,26,test,"ivan parra",393,"mas copete",1
+5,2025-09-09,26,test,"ivan parra",386,pepinillos,2
+5,2025-09-09,26,test,"ivan parra",388,"pisco sour",21
+6,2025-09-09,26,test,"ivan parra",385,"black label",10
+7,2025-09-09,19,AGROSUPER,,345,"Coho sliced ahumado Premium ivp congelado",1
+7,2025-09-09,19,AGROSUPER,,346,"Gordo pulpa pierna 57 refrigerado",3
+7,2025-09-09,19,AGROSUPER,,347,"Jamon campestre pierna 200g",4
+7,2025-09-09,19,AGROSUPER,,348,"Pollo pechuga deshuesada madia refrigerado",5
+7,2025-09-09,19,AGROSUPER,,394,"trutro entero",4
+8,2025-09-09,30,redbull,alex,395,1lt,2
+8,2025-09-09,30,redbull,alex,396,2lt,4
+9,2025-09-08,30,redbull,alex,395,1lt,10
+9,2025-09-08,30,redbull,alex,396,2lt,3
+10,2025-09-09,19,AGROSUPER,bruno,345,"Coho sliced ahumado Premium ivp congelado",1
+10,2025-09-09,19,AGROSUPER,bruno,346,"Gordo pulpa pierna 57 refrigerado",3
+10,2025-09-09,19,AGROSUPER,bruno,347,"Jamon campestre pierna 200g",6
+10,2025-09-09,19,AGROSUPER,bruno,348,"Pollo pechuga deshuesada madia refrigerado",2
+10,2025-09-09,19,AGROSUPER,bruno,394,"trutro entero",8
+11,2025-09-09,31,evercrisp,juan,398,chispop,2
+11,2025-09-09,31,evercrisp,juan,399,dorito,7
+11,2025-09-09,31,evercrisp,juan,400,"ramita 200gr",6
+11,2025-09-09,31,evercrisp,juan,401,"traga traga 100gr",9
+12,2025-09-10,31,evercrisp,juan,398,chispop,32
+12,2025-09-10,31,evercrisp,juan,399,dorito,87
+12,2025-09-10,31,evercrisp,juan,397,lays,89
+12,2025-09-10,31,evercrisp,juan,400,"ramita 200gr",99
+12,2025-09-10,31,evercrisp,juan,401,"traga traga 100gr",29
+13,2025-09-10,9,PASOB,"Sin encargado asignado",205,"Alcohol 70% winkler",0.12
+14,2025-09-10,9,PASOB,"Sin encargado asignado",205,"Alcohol 70% winkler",0.12
+15,2025-09-11,9,PASOB,"Sin encargado asignado",206,"Bolsa basura (10 unidades) broom",0.96
+16,2025-09-02,15,"COCA COLA",juan,291,"Aquarius manzana ligth x 6 pet 500cc",13
+16,2025-09-02,15,"COCA COLA",juan,292,"Aquarius pera ligth x 6 pet 500cc",22
+16,2025-09-02,15,"COCA COLA",juan,284,"Benedictino con gas x 6 pet 500cc",1
+16,2025-09-02,15,"COCA COLA",juan,286,"Benedictino sin gas x 6 pet 500cc",3
+16,2025-09-02,15,"COCA COLA",juan,294,"Coca cola sin azucar x 6 lata 473cc",12
+17,2025-09-11,19,AGROSUPER,Chelo,403,"Jonny Walker Blue Label 750L",5
+18,2025-09-11,19,AGROSUPER,Chelo,403,"Jonny Walker Blue Label 750L",1
+18,2025-09-11,19,AGROSUPER,Chelo,346,"Gordo pulpa pierna 57 refrigerado",3
+19,2025-09-11,19,AGROSUPER,Chelo,403,"Jonny Walker Blue Label 750L",3
+19,2025-09-11,19,AGROSUPER,Chelo,346,"Gordo pulpa pierna 57 refrigerado",10
+20,2025-09-11,34,IDEAL,eduardo,406,"tortilla grande",7
+20,2025-09-11,34,IDEAL,eduardo,405,"tortilla median",6
+20,2025-09-11,34,IDEAL,eduardo,404,"tortilla pequeña",4
+20,2025-09-11,34,IDEAL,eduardo,407,"tortilla xxl",3
+21,2025-09-05,34,IDEAL,eduardo,406,"tortilla grande",4
+21,2025-09-05,34,IDEAL,eduardo,404,"tortilla pequeña",1
+21,2025-09-05,34,IDEAL,eduardo,407,"tortilla xxl",6
+22,2025-09-11,31,evercrisp,eduardo,398,chispop,5
+22,2025-09-11,31,evercrisp,eduardo,399,dorito,3
+22,2025-09-11,31,evercrisp,eduardo,397,lays,8

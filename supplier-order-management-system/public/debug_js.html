@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug JavaScript</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        pre { background: #333; color: #fff; padding: 10px; border-radius: 5px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Debug JavaScript - Carga de Productos</h1>
+    
+    <div class="debug">
+        <h2>Paso 1: Probar fetch directo</h2>
+        <button onclick="testFetch()">Probar Fetch</button>
+        <div id="fetch-result"></div>
+    </div>
+    
+    <div class="debug">
+        <h2>Paso 2: Simular función cargarProveedoresDesdeDB</h2>
+        <button onclick="testCargarProveedores()">Cargar Proveedores</button>
+        <div id="proveedores-result"></div>
+    </div>
+    
+    <div class="debug">
+        <h2>Paso 3: Tabla de productos</h2>
+        <div>
+            <label>Proveedor: </label>
+            <select id="proveedor-select" onchange="mostrarProductos()">
+                <option value="">Seleccionar...</option>
+            </select>
+        </div>
+        <table id="productos-table" style="margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>Encargado</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="productos-tbody">
+                <tr>
+                    <td colspan="4">Selecciona un proveedor</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+        let proveedoresPedidos = {};
+        let proveedorActual = '';
+        
+        async function testFetch() {
+            const resultDiv = document.getElementById('fetch-result');
+            try {
+                console.log('🚀 Iniciando fetch...');
+                const response = await fetch('/proveedores-con-productos');
+                console.log('📡 Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('📦 Datos recibidos:', data);
+                
+                resultDiv.innerHTML = `
+                    <h3>✅ Fetch exitoso</h3>
+                    <p>Status: ${response.status}</p>
+                    <p>Datos recibidos: ${Array.isArray(data) ? data.length : 'No es array'} elementos</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+                
+                return data;
+            } catch (error) {
+                console.error('❌ Error en fetch:', error);
+                resultDiv.innerHTML = `
+                    <h3>❌ Error en fetch</h3>
+                    <p>Error: ${error.message}</p>
+                `;
+                return null;
+            }
+        }
+        
+        async function testCargarProveedores() {
+            const resultDiv = document.getElementById('proveedores-result');
+            
+            try {
+                console.log('🔄 Cargando proveedores...');
+                const data = await testFetch();
+                
+                if (!data) {
+                    throw new Error('No se recibieron datos');
+                }
+                
+                proveedoresPedidos = {};
+                
+                data.forEach(proveedor => {
+                    console.log('🏢 Procesando proveedor:', proveedor);
+                    proveedoresPedidos[proveedor.nombre] = {
+                        id: proveedor.id,
+                        encargado: proveedor.encargado,
+                        productos: proveedor.productos
+                    };
+                });
+                
+                console.log('📋 Proveedores procesados:', proveedoresPedidos);
+                
+                // Actualizar selector
+                const selector = document.getElementById('proveedor-select');
+                selector.innerHTML = '<option value="">Seleccionar...</option>';
+                
+                Object.keys(proveedoresPedidos).forEach(nombre => {
+                    const option = document.createElement('option');
+                    option.value = nombre;
+                    option.textContent = `${nombre} (${proveedoresPedidos[nombre].encargado})`;
+                    selector.appendChild(option);
+                });
+                
+                resultDiv.innerHTML = `
+                    <h3>✅ Proveedores cargados</h3>
+                    <p>Total proveedores: ${Object.keys(proveedoresPedidos).length}</p>
+                    <ul>
+                        ${Object.keys(proveedoresPedidos).map(nombre => 
+                            `<li><strong>${nombre}</strong> - ${proveedoresPedidos[nombre].productos.length} productos</li>`
+                        ).join('')}
+                    </ul>
+                `;
+                
+            } catch (error) {
+                console.error('❌ Error cargando proveedores:', error);
+                resultDiv.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        function mostrarProductos() {
+            const selector = document.getElementById('proveedor-select');
+            const tbody = document.getElementById('productos-tbody');
+            
+            proveedorActual = selector.value;
+            
+            if (!proveedorActual || !proveedoresPedidos[proveedorActual]) {
+                tbody.innerHTML = '<tr><td colspan="4">Selecciona un proveedor válido</td></tr>';
+                return;
+            }
+            
+            const proveedor = proveedoresPedidos[proveedorActual];
+            console.log('🎯 Mostrando productos para:', proveedorActual, proveedor);
+            
+            if (!proveedor.productos || proveedor.productos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center">No hay productos para este proveedor</td></tr>';
+                return;
+            }
+            
+            let rows = '';
+            proveedor.productos.forEach((producto, index) => {
+                const encargadoCell = index === 0 
+                    ? `<td rowspan="${proveedor.productos.length}" style="background-color: #f0f0f0; text-align: center;">
+                         <strong>${proveedor.encargado}</strong>
+                       </td>`
+                    : '';
+                
+                rows += `
+                    <tr>
+                        ${encargadoCell}
+                        <td>${producto.nombre}</td>
+                        <td>
+                            <input type="number" value="${producto.cantidad || 0}" min="0" step="0.1" style="width: 80px;">
+                        </td>
+                        <td>
+                            <button onclick="alert('Eliminar ${producto.nombre}')">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = rows;
+            console.log('✅ Tabla actualizada con', proveedor.productos.length, 'productos');
+        }
+        
+        // Auto-ejecutar test al cargar la página
+        window.onload = () => {
+            console.log('🎬 Página cargada, iniciando tests...');
+        };
+    </script>
+</body>
+</html>
